@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#145A47" />
+  <meta name="description" content="رفيق الختمة — اقرأ القرآن الكريم مع أصدقائك في مصحف المدينة التفاعلي، وتابعوا ختمات القراءة وتحدي الورد اليومي معاً." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>رفيق الختمة — ختمة القراءة والتحدي</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
+</head>
+<body>
+  <!-- ==================== AUTH SCREEN ==================== -->
+  <section class="auth-screen" id="authScreen" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./icons/icon.svg" alt="" class="auth-logo" />
+        <h1>رفيق الختمة</h1>
+        <p>ختمات قراءة القرآن الكريم بين الأصدقاء — صفحات مصحف المدينة، فاصل قراءة مشترك، وتحدي يومي يشجعكم على الاستمرار.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" data-auth-tab="login" type="button">تسجيل الدخول</button>
+        <button class="auth-tab" data-auth-tab="register" type="button">إنشاء حساب جديد</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="form-stack" id="loginForm">
+        <div class="field-group">
+          <label class="field-label" for="loginEmail">الإيميل أو اليوزرنيم</label>
+          <input class="input-control ltr-input" id="loginEmail" type="text" autocomplete="username" placeholder="name@email.com أو ahmed" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">كلمة المرور</label>
+          <input class="input-control ltr-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••" required />
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit" id="loginSubmitBtn">دخول إلى حسابي</button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="form-stack" id="registerForm" hidden>
+        <div class="two-cols">
+          <div class="field-group">
+            <label class="field-label" for="regName">اسمك المعروض</label>
+            <input class="input-control" id="regName" type="text" placeholder="مثلاً: عمر أحمد" required maxlength="30" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="regUsername">اليوزرنيم (@username)</label>
+            <input class="input-control ltr-input" id="regUsername" type="text" placeholder="omar_99" required maxlength="20" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="regEmail">الإيميل</label>
+          <input class="input-control ltr-input" id="regEmail" type="email" autocomplete="email" placeholder="omar@email.com" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="regPassword">كلمة المرور</label>
+          <input class="input-control ltr-input" id="regPassword" type="password" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" required minlength="6" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">اختار لون صورتك</label>
+          <div class="color-picker-row" id="regColorPicker"></div>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit" id="regSubmitBtn">إنشاء الحساب وابدأ القراءة</button>
+      </form>
+
+      <!-- Demo Quick Login (shown only in local mode) -->
+      <div class="demo-login-box" id="demoLoginBox">
+        <div class="demo-login-title">تجربة سريعة فورية (وضع محلي بدون تسجيل)</div>
+        <div class="btn-row center-row">
+          <button class="btn btn-outline btn-sm" id="demoLoginAhmed" type="button">دخول كـ @ahmed</button>
+          <button class="btn btn-outline btn-sm" id="demoLoginMohamed" type="button">دخول كـ @mohamed</button>
+        </div>
+        <p class="field-hint center-text">تقدر تفتح تاب تاني وتدخل بـ @mohamed وتجرب سباق القراءة وطلبات الصداقة فوراً!</p>
+      </div>
+
+      <div class="auth-footer">
+        <button class="btn btn-ghost btn-sm" id="openFirebaseFromAuth" type="button">⚙️ ربط Firebase للعمل أونلاين بين الموبايلات</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div class="app-shell" id="mainApp" hidden>
+    <!-- Top Header -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <button class="brand" data-nav="dashboard" type="button">
+          <img src="./icons/icon.svg" alt="" class="brand-icon" />
+          <div class="brand-text">
+            <span class="brand-title">رفيق الختمة</span>
+            <span class="brand-sub" id="topbarKhatmaLabel">ختمة قراءة وتحدي</span>
+          </div>
+        </button>
+
+        <div class="topbar-actions">
+          <span class="streak-pill" id="topbarStreakPill" title="سلسلة أيام القراءة المتواصلة">
+            <span>🔥</span>
+            <strong id="topbarStreakCount">٠</strong>
+          </span>
+
+          <button class="status-pill" id="syncStatusBtn" type="button" title="حالة المزامنة">
+            <span class="status-dot" id="syncStatusDot"></span>
+            <span class="status-label" id="syncStatusLabel">وضع محلي</span>
+          </button>
+
+          <button class="role-chip" data-nav="profile" type="button" title="حسابي">
+            <span class="role-avatar" id="topbarAvatar">أ</span>
+            <span class="role-name" id="topbarUsername">@user</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+        <button class="nav-tab active" data-nav="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8m-4-4v4m-5-9a5 5 0 0 0 10 0V5H7v7z"/><path d="M7 7H4a2 2 0 0 0 2 5h1m10-5h3a2 2 0 0 1-2 5h-1"/></svg>
+          <span>الرئيسية والتحدي</span>
+        </button>
+        <button class="nav-tab" data-nav="mushaf" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2V5z"/><path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6a2 2 0 0 0 2-2V5z"/></svg>
+          <span>المصحف</span>
+        </button>
+        <button class="nav-tab" data-nav="juz" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>الأجزاء (٣٠)</span>
+        </button>
+        <button class="nav-tab" data-nav="friends" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>الأصدقاء</span>
+          <span class="nav-badge" id="friendsReqBadge" hidden>0</span>
+        </button>
+        <button class="nav-tab" data-nav="profile" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+          <span>الختمات وحسابي</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== VIEW: DASHBOARD & CHALLENGE ==================== -->
+      <section class="view active" id="view-dashboard">
+        <!-- Hero Race Banner -->
+        <div class="hero-card">
+          <div class="hero-pattern" aria-hidden="true"></div>
+          <div class="hero-content">
+            <div class="hero-meta">
+              <select id="activeKhatmahSelect" class="hero-khatmah-select" title="تبديل الختمة النشطة"></select>
+              <button class="room-copy-pill" id="newKhatmahHeroBtn" type="button">+ ختمة جديدة</button>
+            </div>
+            <h1 class="hero-heading">﴿وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ﴾</h1>
+            <p class="hero-status" id="raceHeadline">اختر أو أنشئ ختمة قراءة مع أصدقائك لتبدأوا السباق المبارك.</p>
+            <div class="hero-cta">
+              <button class="btn btn-primary-light" id="continueReadingBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2V5z"/><path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6a2 2 0 0 0 2-2V5z"/></svg>
+                <span id="continueReadingLabel">كمّل قراءتك</span>
+              </button>
+              <button class="btn btn-outline-light" data-nav="juz" type="button">الأجزاء المقروءة</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Goal & Personal Stats -->
+        <div class="mini-stats-grid" id="dashboardStatsStrip"></div>
+
+        <!-- Active Khatmah Race Lanes -->
+        <div class="card" id="raceTrackCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🏁 سباق الختمة الحالية</h2>
+              <p class="card-desc">تابع مكان وقوف كل مشارك في المصحف وصفحة قراءته لحظة بلحظة.</p>
+            </div>
+            <span class="khatma-goal-chip" id="raceGoalChip">ورد اليوم: ٢٠ ص</span>
+          </div>
+          <div class="race-lanes" id="raceLanes"></div>
+        </div>
+
+        <!-- Leaderboard & Badges Two Column -->
+        <div class="two-col-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🏆 لوحة التحدي بين الأصدقاء</h2>
+                <p class="card-desc">ترتيبكم حسب إجمالي الأجزاء وسلسلة الأيام المتواصلة.</p>
+              </div>
+            </div>
+            <div class="leaderboard-list" id="leaderboardList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">✨ شارات الإنجاز والتحفيز</h2>
+            </div>
+            <div class="badges-grid" id="badgesGrid"></div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">آخر تحديثات القراءة</h2>
+          </div>
+          <div class="activity-list" id="dashboardActivityList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: MUSHAF (REAL PAGES + OPTIONS) ==================== -->
+      <section class="view view-mushaf" id="view-mushaf">
+        <!-- Compact Mushaf Toolbar -->
+        <div class="mushaf-toolbar">
+          <div class="toolbar-row">
+            <div class="toolbar-group">
+              <div class="segmented-toggle" role="group" aria-label="طريقة العرض">
+                <button class="seg-btn active" id="modeImageBtn" type="button">صفحة مصحف</button>
+                <button class="seg-btn" id="modeTextBtn" type="button">نص عثماني</button>
+              </div>
+
+              <div class="page-jump-wrap">
+                <span class="page-prefix">ص</span>
+                <input type="number" id="pageNumberInput" min="1" max="604" value="1" inputmode="numeric" aria-label="رقم الصفحة" />
+                <span class="page-total">/ ٦٠٤</span>
+              </div>
+            </div>
+
+            <div class="toolbar-group">
+              <button class="btn btn-primary btn-sm" id="setPageBookmarkBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3a2 2 0 0 0-2 2v16l8-4 8 4V5a2 2 0 0 0-2-2H6z"/></svg>
+                <span>وقفت هنا</span>
+              </button>
+              <button class="btn btn-outline btn-sm" id="toggleReadingOptionsBtn" type="button">
+                <span>⚙️ خيارات</span>
+              </button>
+              <button class="icon-btn-sm" id="zenModeBtn" type="button" title="وضع ملء الشاشة">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Jump & Friends Markers Strip -->
+          <div class="mushaf-subbar">
+            <div class="toolbar-group">
+              <select id="surahSelect" class="select-control select-compact" title="السورة"></select>
+              <select id="juzSelect" class="select-control select-compact" title="الجزء"></select>
+              <select id="hizbSelect" class="select-control select-compact" title="الحزب"></select>
+            </div>
+            <div class="mushaf-wird-pill" id="mushafWirdPill">ورد اليوم: ٠ / ٢٠ ص</div>
+          </div>
+
+          <!-- Friends on Mushaf Strip -->
+          <div class="friends-bm-strip" id="friendsBmStrip"></div>
+
+          <!-- Expandable Reading Options Panel -->
+          <div class="reading-options-panel" id="readingOptionsPanel" hidden>
+            <div class="options-grid">
+              <div class="field-group">
+                <label class="field-label">لون ورق المصحف</label>
+                <div class="theme-picker-5">
+                  <button class="theme-swatch swatch-white" data-set-theme="white" type="button">أبيض</button>
+                  <button class="theme-swatch swatch-cream" data-set-theme="cream" type="button">مصحف دافئ</button>
+                  <button class="theme-swatch swatch-sepia" data-set-theme="sepia" type="button">كلاسيكي</button>
+                  <button class="theme-swatch swatch-sage" data-set-theme="sage" type="button">أخضر هادئ</button>
+                  <button class="theme-swatch swatch-dark" data-set-theme="dark" type="button">ليلي</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">الحجم والتكبير</label>
+                <div class="zoom-row">
+                  <button class="btn btn-outline btn-sm" id="zoomOutBtn" type="button">تصغير −</button>
+                  <span class="zoom-label" id="zoomValueLabel">١٠٠%</span>
+                  <button class="btn btn-outline btn-sm" id="zoomInBtn" type="button">تكبير +</button>
+                  <button class="btn btn-ghost btn-sm" id="zoomResetBtn" type="button">إعادة ضبط</button>
+                </div>
+              </div>
+
+              <label class="switch-row">
+                <input type="checkbox" id="autoTrackPageToggle" />
+                <span>تحديث فاصل القراءة تلقائياً عند تقليب الصفحة</span>
+              </label>
+
+              <label class="switch-row">
+                <input type="checkbox" id="nightInvertImageToggle" />
+                <span>تحويل صفحة المصحف المصوّرة للوضع الليلي تلقائياً</span>
+              </label>
+
+              <label class="switch-row">
+                <input type="checkbox" id="showBookEdgeToggle" />
+                <span>إظهار ظل صفحات المصحف المفتوح</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button class="zen-exit-btn" id="zenExitBtn" type="button">✕ إنهاء وضع ملء الشاشة</button>
+
+        <!-- Mushaf Book Stage -->
+        <div class="mushaf-stage">
+          <button class="page-arrow page-prev" id="prevPageBtn" type="button" aria-label="الصفحة السابقة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+
+          <article class="mushaf-page" id="mushafPage">
+            <!-- Printed Page Image Mode -->
+            <div class="mushaf-image-wrap" id="mushafImageWrap">
+              <div class="mushaf-page-header image-mode-header">
+                <span id="imgHeaderJuz">الجزء الأول</span>
+                <span id="imgHeaderHizb">الحزب ١</span>
+                <span id="imgHeaderSurah">سورة الفاتحة</span>
+              </div>
+              <div class="mushaf-img-stage" id="mushafImgStage">
+                <div class="mushaf-loading" id="mushafImgLoader">
+                  <div class="spinner"></div>
+                  <p>جاري تحميل صفحة المصحف…</p>
+                </div>
+                <img id="mushafPageImg" alt="صفحة من المصحف الكريم" draggable="false" />
+              </div>
+              <div class="mushaf-page-footer">
+                <span class="page-num-ornament" id="imgFooterPage">١</span>
+              </div>
+            </div>
+
+            <!-- Interactive Uthmani Text Mode -->
+            <div class="mushaf-frame" id="mushafTextWrap" hidden>
+              <div class="mushaf-page-header">
+                <span id="pageHeaderJuz">الجزء الأول</span>
+                <span class="page-header-center">القرآن الكريم</span>
+                <span id="pageHeaderSurah">سورة الفاتحة</span>
+              </div>
+              <div class="mushaf-body" id="mushafBody"></div>
+              <div class="mushaf-page-footer">
+                <span class="page-num-ornament" id="pageFooterNumber">١</span>
+              </div>
+            </div>
+          </article>
+
+          <button class="page-arrow page-next" id="nextPageBtn" type="button" aria-label="الصفحة التالية">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Bottom Quick Navigation Bar for Mobile -->
+        <div class="mushaf-mobile-nav">
+          <button class="btn btn-outline btn-sm" id="mobilePrevPageBtn" type="button">→ السابقة</button>
+          <button class="btn btn-gold btn-sm" id="mobileMarkJuzBtn" type="button">تمم الجزء</button>
+          <button class="btn btn-outline btn-sm" id="mobileNextPageBtn" type="button">التالية ←</button>
+        </div>
+
+        <!-- Floating Ayah Action Bar (Text Mode) -->
+        <div class="ayah-action-bar" id="ayahActionBar" hidden>
+          <div class="ayah-action-info">
+            <strong id="selectedAyahRef">سورة الفاتحة — آية ١</strong>
+            <span id="selectedAyahMeta">صفحة ١ · الجزء الأول</span>
+          </div>
+          <div class="ayah-action-buttons">
+            <button class="btn btn-primary btn-sm" id="saveAyahBookmarkBtn" type="button">وقفت هنا (فاصل القراءة)</button>
+            <button class="btn btn-gold btn-sm" id="toggleAyahJuzBtn" type="button">✓ إتمام الجزء</button>
+            <button class="btn btn-ghost btn-sm" id="copyAyahBtn" type="button">نسخ</button>
+            <button class="icon-btn-sm" id="closeAyahBarBtn" type="button">✕</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: 30 JUZ TRACKER ==================== -->
+      <section class="view" id="view-juz">
+        <div class="section-header">
+          <div>
+            <h1 class="page-title">أجزاء الختمة النشطة</h1>
+            <p class="page-subtitle" id="juzViewSubtitle">اضغط على أي جزء لتعليم قراءته وتحديث موقعك عند أصدقائك فوراً.</p>
+          </div>
+          <div class="bulk-controls">
+            <select id="bulkUntilSelect" class="select-control"></select>
+            <button class="btn btn-primary btn-sm" id="applyBulkBtn" type="button">تطبيق</button>
+          </div>
+        </div>
+
+        <div class="card" id="juzOverviewCard"></div>
+
+        <div class="filter-row">
+          <button class="filter-pill active" data-juz-filter="all" type="button">الكل (٣٠)</button>
+          <button class="filter-pill" data-juz-filter="pending" type="button">المتبقية لي</button>
+          <button class="filter-pill" data-juz-filter="done" type="button">المقروءة لي</button>
+          <button class="filter-pill" data-juz-filter="shared" type="button">مقروءة مع الأصدقاء</button>
+        </div>
+
+        <div class="juz-grid" id="juzGrid"></div>
+      </section>
+
+      <!-- ==================== VIEW: FRIENDS ==================== -->
+      <section class="view" id="view-friends">
+        <div class="section-header">
+          <div>
+            <h1 class="page-title">الأصدقاء والمتابعة</h1>
+            <p class="page-subtitle">ابحث عن أصحابك باليوزرنيم (@username)، ضيفهم، وشاركوا ختمات القراءة مع بعض.</p>
+          </div>
+        </div>
+
+        <!-- My Username Card -->
+        <div class="card username-share-card" id="myUsernameCard"></div>
+
+        <!-- Search Friend by @username -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">إضافة صديق باليوزرنيم</h2>
+          </div>
+          <form class="inline-input-row" id="friendSearchForm">
+            <input class="input-control ltr-input" id="friendSearchInput" type="text" placeholder="@youssef" />
+            <button class="btn btn-primary" type="submit">بحث</button>
+          </form>
+          <div id="friendSearchResult" class="search-result-area"></div>
+        </div>
+
+        <!-- Incoming Friend Requests -->
+        <div class="card" id="friendRequestsCard" hidden>
+          <div class="card-header">
+            <h2 class="card-title">طلبات الصداقة الواردة</h2>
+          </div>
+          <div id="friendRequestsList" class="friends-list"></div>
+        </div>
+
+        <!-- Friends List -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">قائمة أصدقائك (<span id="friendsCountLabel">٠</span>)</h2>
+          </div>
+          <div id="friendsList" class="friends-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: KHATMAHS & PROFILE ==================== -->
+      <section class="view" id="view-profile">
+        <div class="section-header">
+          <div>
+            <h1 class="page-title">الختمات وحسابي</h1>
+            <p class="page-subtitle">إدارة ختمات القراءة الجماعية، إعدادات الحساب، وربط Firebase أونلاين.</p>
+          </div>
+          <button class="btn btn-danger-ghost btn-sm" id="logoutBtn" type="button">تسجيل الخروج</button>
+        </div>
+
+        <div class="settings-grid">
+          <!-- My Khatmahs List -->
+          <div class="card card-span-2">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">ختمات القراءة الخاصة بك</h2>
+                <p class="card-desc">اعمل ختمة مع صديق أو أكتر وحددوا الورد اليومي للتحدي.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="openCreateKhatmahBtn" type="button">+ ختمة جديدة مع صديق</button>
+            </div>
+            <div id="myKhatmahsList" class="khatmahs-list"></div>
+          </div>
+
+          <!-- Edit Profile -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">بيانات حسابي</h2>
+            </div>
+            <form class="form-stack" id="profileForm">
+              <div class="field-group">
+                <label class="field-label" for="profileNameInput">الاسم المعروض</label>
+                <input class="input-control" id="profileNameInput" type="text" maxlength="30" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">اليوزرنيم الفريد</label>
+                <input class="input-control ltr-input" id="profileUsernameReadonly" type="text" readonly disabled />
+              </div>
+              <div class="field-group">
+                <label class="field-label">الإيميل</label>
+                <input class="input-control ltr-input" id="profileEmailReadonly" type="text" readonly disabled />
+              </div>
+              <div class="field-group">
+                <label class="field-label">لون الصورة الرمزية</label>
+                <div class="color-picker-row" id="profileColorPicker"></div>
+              </div>
+              <button class="btn btn-primary" type="submit">حفظ التغييرات</button>
+            </form>
+          </div>
+
+          <!-- Offline & Android APK Info -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">التشغيل على الموبايل (APK) والأوفلاين</h2>
+            </div>
+            <div class="form-stack">
+              <div class="offline-box">
+                <div class="offline-info">
+                  <strong>تحميل نص المصحف كاملاً بدون نت</strong>
+                  <span id="offlineStatusText">الصفحات اللي بتفتحها بتتحفظ تلقائياً.</span>
+                </div>
+                <div class="progress-bar-track" id="offlineProgressWrap" hidden>
+                  <div class="progress-bar-fill" id="offlineProgressFill" style="width: 0%"></div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="downloadFullQuranBtn" type="button">تحميل النص العثماني (~١.٣ ميجا)</button>
+              </div>
+
+              <div class="apk-info-box">
+                <strong>📱 تشغيل البرنامج كتطبيق أندرويد (APK)</strong>
+                <p>أضفنا لك ملفات Capacitor + GitHub Actions جاهزة جوه المشروع! ارفع المجلد على GitHub وهيبني لك ملف <code>app-debug.apk</code> أوتوماتيك بدون Android Studio. راجع ملف <code>MOBILE_APK_GUIDE.md</code> للشرح بالخطوات.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Firebase Online Sync Card -->
+          <div class="card card-span-2" id="firebaseSettingsCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">المزامنة الأونلاين الحقيقية (Firebase Auth + Realtime Database)</h2>
+                <p class="card-desc">اربط مشروع Firebase مجاني لتفعيل تسجيل الدخول بالإيميل وإضافة الأصدقاء باليوزرنيم بين موبايلات مختلفة في أي مكان.</p>
+              </div>
+              <span class="conn-badge" id="firebaseConnBadge">وضع محلي</span>
+            </div>
+            <div class="form-stack">
+              <textarea class="input-control ltr-input textarea-control" id="firebaseConfigInput" rows="5" placeholder='الصق كائن firebaseConfig كامل من Firebase Console:&#10;{&#10;  "apiKey": "...",&#10;  "authDomain": "...",&#10;  "databaseURL": "https://...firebasedatabase.app",&#10;  "projectId": "..."&#10;}'></textarea>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="saveFirebaseConfigBtn" type="button">حفظ وتفعيل Firebase أونلاين</button>
+                <button class="btn btn-danger-ghost" id="clearFirebaseConfigBtn" type="button">العودة للوضع المحلي</button>
+              </div>
+              <p class="field-hint">راجع ملف <code>FIREBASE_SETUP.md</code> لخطوات تفعيل <strong>Authentication (Email/Password)</strong> وقواعد <strong>Realtime Database</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="تنقل الموبايل">
+      <button class="bottom-nav-item active" data-nav="dashboard" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8m-4-4v4m-5-9a5 5 0 0 0 10 0V5H7v7z"/></svg>
+        <span>التحدي</span>
+      </button>
+      <button class="bottom-nav-item" data-nav="mushaf" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2V5z"/><path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6a2 2 0 0 0 2-2V5z"/></svg>
+        <span>المصحف</span>
+      </button>
+      <button class="bottom-nav-item" data-nav="juz" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>الأجزاء</span>
+      </button>
+      <button class="bottom-nav-item" data-nav="friends" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>الأصدقاء</span>
+      </button>
+      <button class="bottom-nav-item" data-nav="profile" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+        <span>حسابي</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Create Shared Reading Khatmah Modal -->
+  <div class="modal-overlay" id="createKhatmahModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="card-header">
+        <h2 class="card-title">بدء ختمة قراءة جديدة</h2>
+        <button class="icon-btn-sm" id="closeCreateKhatmahModal" type="button">✕</button>
+      </div>
+      <form class="form-stack" id="createKhatmahForm">
+        <div class="field-group">
+          <label class="field-label" for="newKTitle">اسم الختمة</label>
+          <input class="input-control" id="newKTitle" type="text" placeholder="مثلاً: ختمة قراءة الأسبوع / سباق الخير" required maxlength="40" />
+        </div>
+        <div class="two-cols">
+          <div class="field-group">
+            <label class="field-label" for="newKGoal">الورد اليومي (صفحة)</label>
+            <select class="select-control" id="newKGoal">
+              <option value="10">١٠ صفحات (نصف جزء)</option>
+              <option value="20" selected>٢٠ صفحة (جزء كامل)</option>
+              <option value="40">٤٠ صفحة (جزأين)</option>
+              <option value="60">٦٠ صفحة (٣ أجزاء)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="newKDays">المدة المستهدفة (يوم)</label>
+            <input class="input-control" id="newKDays" type="number" min="1" max="365" value="30" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">اختار الأصدقاء المشاركين معاك</label>
+          <div id="createKFriendsChecklist" class="friends-checklist"></div>
+        </div>
+        <div class="btn-row modal-actions">
+          <button class="btn btn-ghost" id="cancelCreateKhatmahBtn" type="button">إلغاء</button>
+          <button class="btn btn-primary" type="submit">ابدأ الختمة والتحدي 🏁</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Quick Setup Modal (accessible from Auth Screen) -->
+  <div class="modal-overlay" id="firebaseModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="card-header">
+        <h2 class="card-title">ربط Firebase للمزامنة الأونلاين</h2>
+        <button class="icon-btn-sm" id="closeFirebaseModal" type="button">✕</button>
+      </div>
+      <div class="form-stack">
+        <p class="field-hint">الصق كائن <code>firebaseConfig</code> (من Project Settings ← Your apps في Firebase Console) ليشتغل تسجيل الدخول بالإيميل والأصدقاء بين موبايلات مختلفة.</p>
+        <textarea class="input-control ltr-input textarea-control" id="modalFirebaseInput" rows="5" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...firebasedatabase.app","projectId":"..."}'></textarea>
+        <div class="btn-row modal-actions">
+          <button class="btn btn-ghost" id="cancelFirebaseModal" type="button">إلغاء</button>
+          <button class="btn btn-primary" id="saveModalFirebaseBtn" type="button">حفظ وتفعيل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./data/quran-meta.js?v=2"></script>
+  <script src="./js/storage.js?v=2"></script>
+  <script src="./js/quran-api.js?v=2"></script>
+  <script src="./js/backend.js?v=2"></script>
+  <script src="./js/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "appId": "com.rafiq.khatma",
+  "appName": "رفيق الختمة",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#145A47"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

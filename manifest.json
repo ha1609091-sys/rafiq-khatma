@@ -1,0 +1,21 @@
+{
+  "name": "رفيق الختمة — ختمة القرآن المشتركة",
+  "short_name": "رفيق الختمة",
+  "description": "تطبيق مشترك لمتابعة ختمة القرآن الكريم بين شخصين مع المصحف العثماني التفاعلي ومزامنة فورية للأجزاء وعلامات الحفظ.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F4EC",
+  "theme_color": "#145A47",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
