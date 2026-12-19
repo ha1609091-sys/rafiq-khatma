@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#176651"/>
+      <stop offset="100%" stop-color="#0D3B2F"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E5C878"/>
+      <stop offset="100%" stop-color="#B88E38"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Eight-pointed Islamic star -->
+  <g transform="translate(256,256)" fill="none" stroke="url(#gold)" stroke-width="10" opacity="0.9">
+    <rect x="-126" y="-126" width="252" height="252" rx="12"/>
+    <rect x="-126" y="-126" width="252" height="252" rx="12" transform="rotate(45)"/>
+  </g>
+  <!-- Open Quran book -->
+  <g transform="translate(256,262)">
+    <path d="M-8,68 C-38,52 -78,48 -116,56 L-116,-62 C-76,-72 -38,-66 -8,-48 Z" fill="#FCF6E8" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M8,68 C38,52 78,48 116,56 L116,-62 C76,-72 38,-66 8,-48 Z" fill="#F5ECD7" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+    <line x1="0" y1="-48" x2="0" y2="74" stroke="#B88E38" stroke-width="8" stroke-linecap="round"/>
+    <!-- Decorative text lines -->
+    <g stroke="#145A47" stroke-width="5" stroke-linecap="round" opacity="0.55">
+      <line x1="-90" y1="-34" x2="-30" y2="-28"/>
+      <line x1="-90" y1="-12" x2="-30" y2="-6"/>
+      <line x1="-90" y1="10" x2="-30" y2="16"/>
+      <line x1="-90" y1="32" x2="-46" y2="36"/>
+      <line x1="30" y1="-28" x2="90" y2="-34"/>
+      <line x1="30" y1="-6" x2="90" y2="-12"/>
+      <line x1="30" y1="16" x2="90" y2="10"/>
+      <line x1="46" y1="36" x2="90" y2="32"/>
+    </g>
+    <!-- Bookmark ribbon -->
+    <path d="M44,-66 L44,-6 L54,-16 L64,-6 L64,-64 Z" fill="#C2414B"/>
+  </g>
+</svg>
